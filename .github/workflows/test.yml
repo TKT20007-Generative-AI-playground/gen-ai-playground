@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,26 +15,27 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Build and run Docker compose
         working-directory: ./gen-ai-playground/
         run: docker compose up -d --build
 
       - name: Wait for backend
-        run: npx wait-on http://localhost:8000/docs
+        run: npx --yes wait-on --timeout 120000 http-get://localhost:8000/docs
 
       - name: Wait for frontend
-        run: npx wait-on http://localhost:5173
+        run: npx --yes wait-on --timeout 120000 http-get://localhost:5173
 
       - name: Run pytest for backend
         working-directory: ./gen-ai-playground/
